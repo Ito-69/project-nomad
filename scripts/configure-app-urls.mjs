@@ -14,6 +14,18 @@ const mappings = [
   ['NOMAD_APP_CYBERCHEF_URL', 'nomad_cyberchef'],
   ['NOMAD_APP_FLATNOTES_URL', 'nomad_flatnotes'],
   ['NOMAD_APP_KOLIBRI_URL', 'nomad_kolibri'],
+  ['NOMAD_APP_KOLIBRI_2_URL', 'nomad_kolibri_2'],
+  ['NOMAD_APP_STIRLING_PDF_URL', 'nomad_stirling_pdf'],
+  ['NOMAD_APP_FILEBROWSER_URL', 'nomad_filebrowser'],
+  ['NOMAD_APP_CALIBREWEB_URL', 'nomad_calibreweb'],
+  ['NOMAD_APP_IT_TOOLS_URL', 'nomad_it_tools'],
+  ['NOMAD_APP_EXCALIDRAW_URL', 'nomad_excalidraw'],
+  ['NOMAD_APP_MESHTASTIC_WEB_URL', 'nomad_meshtastic_web'],
+  ['NOMAD_APP_MESHCORE_WEB_URL', 'nomad_meshcore_web'],
+  ['NOMAD_APP_HOMEBOX_URL', 'nomad_homebox'],
+  ['NOMAD_APP_VAULTWARDEN_URL', 'nomad_vaultwarden'],
+  ['NOMAD_APP_JELLYFIN_URL', 'nomad_jellyfin'],
+  ['NOMAD_APP_TRANSLATE_URL', 'nomad_translate'],
 ]
 
 const pending = mappings.filter(([envKey]) => process.env[envKey])
@@ -46,7 +58,7 @@ const conn = await mysql.createConnection({
 for (const [envKey, serviceName] of pending) {
   const url = process.env[envKey]
   const [result] = await conn.execute(
-    'UPDATE services SET ui_location = ? WHERE service_name = ? AND installed = 1',
+    'UPDATE services SET ui_location = ? WHERE service_name = ?',
     [url, serviceName]
   )
   console.log(

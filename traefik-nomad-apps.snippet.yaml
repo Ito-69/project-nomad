@@ -46,6 +46,33 @@ http:
         - https-redirectscheme
       tls: {}
       service: nomad-kolibri
+    nomad-filebrowser:
+      entryPoints:
+        - "https"
+      rule: "Host(`files.example.com`)"
+      middlewares:
+        - default-headers
+        - https-redirectscheme
+      tls: {}
+      service: nomad-filebrowser
+    nomad-it-tools:
+      entryPoints:
+        - "https"
+      rule: "Host(`it-tools.example.com`)"
+      middlewares:
+        - default-headers
+        - https-redirectscheme
+      tls: {}
+      service: nomad-it-tools
+    nomad-excalidraw:
+      entryPoints:
+        - "https"
+      rule: "Host(`excalidraw.example.com`)"
+      middlewares:
+        - default-headers
+        - https-redirectscheme
+      tls: {}
+      service: nomad-excalidraw
 
   services:
     nomad-kiwix:
@@ -67,6 +94,21 @@ http:
       loadBalancer:
         servers:
           - url: "http://NOMAD_BACKEND:8300"
+        passHostHeader: true
+    nomad-filebrowser:
+      loadBalancer:
+        servers:
+          - url: "http://NOMAD_BACKEND:8410"
+        passHostHeader: true
+    nomad-it-tools:
+      loadBalancer:
+        servers:
+          - url: "http://NOMAD_BACKEND:8430"
+        passHostHeader: true
+    nomad-excalidraw:
+      loadBalancer:
+        servers:
+          - url: "http://NOMAD_BACKEND:8440"
         passHostHeader: true
 
 # Dozzle — NOMAD Settings hardcodes https://nomad.example.com:9999 (same hostname as UI).
