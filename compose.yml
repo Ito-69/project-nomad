@@ -134,7 +134,7 @@ services:
     command: ["python3", "-u", "/app/proxy.py"]
     environment:
       - CHAT_URL=${NOMAD_AI_CHAT_URL:-}
-      - EMBED_URL=http://nomad_ollama:11434
+      - EMBED_URL=${NOMAD_AI_EMBED_URL:-http://nomad_ollama:11434}
     volumes:
       - ./ai-proxy/proxy.py:/app/proxy.py:ro
 

@@ -43,3 +43,20 @@ curl -s http://localhost:8180/api/rag/health   # {"online":true}
 ```
 
 След това: `curl -X POST http://localhost:8180/api/rag/sync` индексира липсващите ZIM-ове.
+
+## Бързо първоначално индексиране на друга машина
+
+Embeddings на слаб CPU са бавни (~70 s за партида от 8 откъса на i5-3210M). За голямо
+първоначално индексиране може временно да се ползва по-силна машина със **същия файл на модела**
+(копие на Ollama blob-а на `nomic-embed-text:v1.5`, F16), за да са векторите идентични:
+
+```sh
+llama-server --embedding --host 0.0.0.0 --port 8090 -m nomic-embed-text-v1.5.f16.gguf \
+  --alias nomic-embed-text:v1.5 -ngl 0 --threads 16 -c 8192 -np 4 -b 2048 -ub 2048
+# (CUDA_VISIBLE_DEVICES= ако машината има заети GPU)
+```
+
+В `.env`: `NOMAD_AI_EMBED_URL=http://<машина>:8090`, после `docker compose up -d ai-proxy`.
+След индексирането махни реда и пак `docker compose up -d ai-proxy` (връща към `nomad_ollama`).
+Рестартът на proxy-то по време на партида може да провали текущата embed задача — пусни
+`curl -X POST http://localhost:8180/api/rag/sync` след това.
