@@ -4,7 +4,7 @@
 .env.*.local
 
 # Personal / machine-specific notes (not for public repo)
-docs/agent-prompt-traefik-45.md
+docs/agent-prompt-traefik*.md
 docs/issue-url.txt
 docs/bug-report-*.md
 docs/custom-maps.md
