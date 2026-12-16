@@ -71,15 +71,14 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
     environment:
-      - DOZZLE_ENABLE_ACTIONS=true
-      - DOZZLE_ENABLE_SHELL=true
+      # Изключени (както upstream): без автентикация в LAN + Docker socket = root на хоста
+      - DOZZLE_ENABLE_ACTIONS=false
+      - DOZZLE_ENABLE_SHELL=false
 
   mysql:
     image: mysql:8.0
     container_name: nomad_mysql
     restart: unless-stopped
-    ports:
-      - "3306:3306"
     environment:
       - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
       - MYSQL_DATABASE=nomad
@@ -97,8 +96,6 @@ services:
     image: redis:7-alpine
     container_name: nomad_redis
     restart: unless-stopped
-    ports:
-      - "6379:6379"
     volumes:
       - ./redis:/data
     healthcheck:
@@ -117,6 +114,19 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
       - ${PROJECT_NOMAD_HOST_PATH:-/opt/project-nomad}:/opt/project-nomad
       - nomad-update-shared:/shared
+
+  # AI proxy: embeddings → nomad_ollama (локално), чат → ai-server .50 (llama.cpp gatekeeper)
+  # NOMAD поддържа само един AI адрес: ai.remoteOllamaUrl = http://nomad_ai_proxy:8080 (виж docs/ai-proxy.md)
+  ai-proxy:
+    image: python:3.13-alpine
+    container_name: nomad_ai_proxy
+    restart: unless-stopped
+    command: ["python3", "-u", "/app/proxy.py"]
+    environment:
+      - CHAT_URL=${NOMAD_AI_CHAT_URL:-http://192.168.68.50:8080}
+      - EMBED_URL=http://nomad_ollama:11434
+    volumes:
+      - ./ai-proxy/proxy.py:/app/proxy.py:ro
 
 volumes:
   nomad-update-shared:
