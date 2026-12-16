@@ -30,3 +30,6 @@ Thumbs.db
 
 # Optional: uncomment if you keep logs out of git
 # storage/logs/
+
+# Python
+__pycache__/

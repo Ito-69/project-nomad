@@ -1,23 +1,26 @@
-# AI proxy (чат на ai-server, embeddings локално)
+# AI proxy (чат на външен сървър, embeddings локално)
 
 NOMAD поддържа **един** AI адрес (`ai.remoteOllamaUrl` в `kv_store`) и праща през него
-и чата, и embeddings за Knowledge Base (RAG). Чат моделите са на ai-server (`192.168.68.50:8080`,
-llama.cpp router + gatekeeper, `--models-max 1`), а там няма embedding модел — RAG тихо не работи.
+и чата, и embeddings за Knowledge Base (RAG). Ако чат моделите са на външен OpenAI-съвместим сървър
+(напр. llama.cpp router с `--models-max 1`) без embedding модел, RAG тихо не работи.
 
 `nomad_ai_proxy` (`ai-proxy/proxy.py`, услуга `ai-proxy` в `compose.yml`) разделя заявките:
 
 | Заявка | Къде |
 |---|---|
 | `/v1/embeddings`, `/api/embed`, модел с `embed` в името | `nomad_ollama:11434` (`nomic-embed-text:v1.5`) |
-| всичко останало (чат, `/v1/chat/completions`, `/props`, ...) | `NOMAD_AI_CHAT_URL` (по подразбиране `http://192.168.68.50:8080`) |
-| `GET /v1/models` | обединен списък: чат моделите от .50 + embed моделите от Ollama |
+| всичко останало (чат, `/v1/chat/completions`, `/props`, ...) | `NOMAD_AI_CHAT_URL` от `.env` |
+| `GET /v1/models` | обединен списък: чат моделите от чат сървъра + embed моделите от Ollama |
 | `DELETE` / `/api/pull` към Ollama | **блокирани** (403), за да не се изтрие embedding моделът |
 
-Ако .50 не работи, RAG търсенето продължава да работи (само чатът дава 502).
+Ако чат сървърът не работи, RAG търсенето продължава да работи (само чатът дава 502).
 
 ## Настройка
 
+Изисква локалния AI Assistant (Ollama) инсталиран от NOMAD (`nomad_ollama`) с `nomic-embed-text:v1.5`.
+
 ```sh
+# .env: COMPOSE_PROFILES=ai-proxy и NOMAD_AI_CHAT_URL=http://YOUR_AI_SERVER:8080
 docker compose up -d ai-proxy
 # Адресът се задава ДИРЕКТНО в MySQL — НЕ през Settings UI:
 # configureRemote() в UI спира nomad_ollama (_stopLocalOllamaContainer), а тя е нужна за embeddings.

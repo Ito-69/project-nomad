@@ -12,7 +12,6 @@ services:
       - "${NOMAD_HTTP_PORT:-8180}:8080"
     volumes:
       - ./storage:/app/storage
-      - ./nomad-disk-info.json:/app/storage/nomad-disk-info.json
       - /var/run/docker.sock:/var/run/docker.sock
       - ./entrypoint.sh:/usr/local/bin/entrypoint.sh
       - ./wait-for-it.sh:/usr/local/bin/wait-for-it.sh
@@ -115,15 +114,26 @@ services:
       - ${PROJECT_NOMAD_HOST_PATH:-/opt/project-nomad}:/opt/project-nomad
       - nomad-update-shared:/shared
 
-  # AI proxy: embeddings → nomad_ollama (локално), чат → ai-server .50 (llama.cpp gatekeeper)
-  # NOMAD поддържа само един AI адрес: ai.remoteOllamaUrl = http://nomad_ai_proxy:8080 (виж docs/ai-proxy.md)
+  # Disk collector (upstream): записва storage/nomad-disk-info.json за страницата с дисковете
+  disk-collector:
+    image: ghcr.io/crosstalk-solutions/project-nomad-disk-collector:latest
+    pull_policy: always
+    container_name: nomad_disk_collector
+    restart: unless-stopped
+    volumes:
+      - /:/host:ro,rslave
+      - ./storage:/storage
+
+  # По избор (COMPOSE_PROFILES=ai-proxy): embeddings → локалната nomad_ollama, чат → външен
+  # OpenAI-съвместим сървър (NOMAD_AI_CHAT_URL). NOMAD поддържа само един AI адрес. Виж docs/ai-proxy.md
   ai-proxy:
+    profiles: ["ai-proxy"]
     image: python:3.13-alpine
     container_name: nomad_ai_proxy
     restart: unless-stopped
     command: ["python3", "-u", "/app/proxy.py"]
     environment:
-      - CHAT_URL=${NOMAD_AI_CHAT_URL:-http://192.168.68.50:8080}
+      - CHAT_URL=${NOMAD_AI_CHAT_URL:-}
       - EMBED_URL=http://nomad_ollama:11434
     volumes:
       - ./ai-proxy/proxy.py:/app/proxy.py:ro

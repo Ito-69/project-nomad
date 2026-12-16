@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# NOMAD AI proxy: embeddings → локалната nomad_ollama, всичко останало (чат) → ai-server (.50).
+# NOMAD AI proxy: embeddings → локалната nomad_ollama, всичко останало (чат) → CHAT_URL.
 # NOMAD поддържа само един AI адрес (ai.remoteOllamaUrl), затова разделянето става тук.
 import http.client
 import json
@@ -8,7 +8,9 @@ import sys
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-CHAT_URL = os.environ.get("CHAT_URL", "http://192.168.68.50:8080")
+CHAT_URL = os.environ.get("CHAT_URL", "").rstrip("/")
+if not CHAT_URL:
+    sys.exit("[nomad-ai-proxy] CHAT_URL не е зададен (NOMAD_AI_CHAT_URL в .env)")
 EMBED_URL = os.environ.get("EMBED_URL", "http://nomad_ollama:11434")
 # Модели с това в името се пращат към EMBED_URL
 EMBED_MATCH = os.environ.get("EMBED_MATCH", "embed")

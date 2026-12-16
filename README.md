@@ -1,6 +1,6 @@
 # Project NOMAD – Docker Compose setup
 
-This repo is a **Docker Compose–based** deployment of [Project N.O.M.A.D.](https://github.com/Crosstalk-Solutions/project-nomad) (Node for Offline Media, Archives, and Data). It runs the Command Center and its core services (MySQL, Redis, Dozzle, updater) without using the official install script, so you can host it on any system with Docker and keep config in version control.
+This repo is a **Docker Compose–based** deployment of [Project NOMAD](https://github.com/Crosstalk-Solutions/project-nomad). It runs the Command Center and its core services (MySQL, Redis, Dozzle, updater) without using the official install script, so you can host it on any system with Docker and keep config in version control.
 
 **Upstream:** [Crosstalk-Solutions/project-nomad](https://github.com/Crosstalk-Solutions/project-nomad) — Command Center image: `ghcr.io/crosstalk-solutions/project-nomad:latest` (no separate compose repo upstream; this project wraps it).
 
@@ -12,8 +12,12 @@ This repo is a **Docker Compose–based** deployment of [Project N.O.M.A.D.](htt
 
 - **NOMAD Command Center** (UI) on port `8180` (configurable)
 - **MySQL** and **Redis** for the app
-- **Dozzle** for container logs (port `9999`)
-- **Updater** sidecar for in-place updates  
+- **Dozzle** for container logs (port `9999`, read-only: shell and container actions are disabled because it has no auth and sees the Docker socket)
+- **Updater** sidecar for in-place updates (prunes superseded images afterwards)
+- **Disk collector** sidecar for the disk usage page
+- Optional **AI proxy** (`COMPOSE_PROFILES=ai-proxy`): chat on an external OpenAI-compatible server, knowledge-base embeddings on the local Ollama — see [docs/ai-proxy.md](docs/ai-proxy.md)
+
+MySQL and Redis are only reachable on the internal Docker network (no host ports).  
 Apps (Kiwix, Kolibri, Ollama, etc.) are installed and managed from the UI; their containers are created by NOMAD at runtime.
 
 ---
@@ -68,6 +72,7 @@ Detailed guides are in **`docs/`**:
 | Updater and project path | [docs/updater.md](docs/updater.md) |
 | Storage permissions | [docs/storage-permissions.md](docs/storage-permissions.md) |
 | Stuck downloads (404) | [docs/stuck-downloads.md](docs/stuck-downloads.md) |
+| AI proxy, Qdrant network fix (BG) | [docs/ai-proxy.md](docs/ai-proxy.md) |
 
 ---
 
